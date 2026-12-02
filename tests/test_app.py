@@ -163,6 +163,29 @@ class HarkatLansiaTestCase(unittest.TestCase):
         res2 = self.client.post("/demo/seed", follow_redirects=True)
         self.assertIn("Database sudah berisi data".encode(), res2.data)
 
+    def test_vercel_default_db_path_and_auto_init(self):
+        old_db_path = os.environ.pop("DB_PATH", None)
+        old_vercel = os.environ.get("VERCEL")
+        try:
+            os.environ["VERCEL"] = "1"
+            self.assertEqual(
+                self.app_module._default_db_path(),
+                os.path.join(tempfile.gettempdir(), "harkat.db"),
+            )
+        finally:
+            if old_db_path is not None:
+                os.environ["DB_PATH"] = old_db_path
+            if old_vercel is None:
+                os.environ.pop("VERCEL", None)
+            else:
+                os.environ["VERCEL"] = old_vercel
+
+        # If DB file is removed (like ephemeral /tmp reset), next request recreates tables
+        os.remove(self.db_path)
+        res = self.client.get("/")
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(os.path.exists(self.db_path))
+
 
 if __name__ == "__main__":
     unittest.main()

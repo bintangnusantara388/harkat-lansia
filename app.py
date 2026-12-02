@@ -2,11 +2,24 @@ from contextlib import closing
 from datetime import date, datetime
 import os
 import sqlite3
+import tempfile
 from flask import Flask, flash, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "change-me")
-DB = os.getenv("DB_PATH", "/data/harkat.db")
+
+
+def _default_db_path():
+    """Choose a writable default SQLite path across Docker, local, and serverless."""
+    env_db = os.getenv("DB_PATH")
+    if env_db:
+        return env_db
+    if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+        return os.path.join(tempfile.gettempdir(), "harkat.db")
+    return "/data/harkat.db"
+
+
+DB = _default_db_path()
 
 ELDER_CATEGORIES = [
     "Mandiri",
@@ -39,9 +52,17 @@ HELPER_ROLES = [
 
 
 def get_conn():
-    """Open a configured SQLite connection."""
+    """Open a configured SQLite connection, falling back to temp dir if /data is read-only."""
+    global DB
     db_dir = os.path.dirname(os.path.abspath(DB))
-    os.makedirs(db_dir, exist_ok=True)
+    try:
+        os.makedirs(db_dir, exist_ok=True)
+    except OSError:
+        if DB == "/data/harkat.db":
+            DB = os.path.join(tempfile.gettempdir(), "harkat.db")
+            os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
+        else:
+            raise
     c = sqlite3.connect(DB, timeout=10)
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA foreign_keys = ON")
@@ -104,6 +125,13 @@ def init_db():
 
 
 init_db()
+
+
+@app.before_request
+def ensure_db_ready():
+    """Ensure SQLite tables exist if ephemeral storage was reset."""
+    if not os.path.exists(DB):
+        init_db()
 
 
 def _parse_age(raw_age):
