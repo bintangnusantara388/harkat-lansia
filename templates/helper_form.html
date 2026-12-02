@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Ubah Pendamping — HARKAT LANSIA{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Ubah Data Pendamping</h1>
+  <a class="btn btn-secondary" href="{{ url_for('helpers') }}">&larr; Daftar pendamping</a>
+</div>
+
+<form class="panel form" method="post">
+  <div class="form-grid">
+    <label>
+      Nama lengkap *
+      <input name="name" value="{{ helper.name }}" required>
+    </label>
+    <label>
+      Peran
+      <select name="role">
+        {% for role in HELPER_ROLES %}
+          <option value="{{ role }}" {{ 'selected' if helper.role == role else '' }}>{{ role }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="form-grid">
+    <label>
+      Telepon
+      <input name="phone" value="{{ helper.phone or '' }}">
+    </label>
+    <label>
+      Wilayah tugas
+      <input name="area" value="{{ helper.area or '' }}">
+    </label>
+  </div>
+
+  <div class="inline">
+    <button type="submit">Simpan perubahan</button>
+    <a class="btn btn-secondary" href="{{ url_for('helpers') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

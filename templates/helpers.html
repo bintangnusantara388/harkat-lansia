@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Jaringan Pendamping — HARKAT LANSIA{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Jaringan Pendamping ({{ rows|length }})</h1>
+</div>
+
+<form class="panel form" method="post" action="{{ url_for('helpers') }}">
+  <h2>Tambah Pendamping Baru</h2>
+  <div class="form-grid">
+    <label>
+      Nama lengkap *
+      <input name="name" required placeholder="Contoh: Rina Kusuma">
+    </label>
+    <label>
+      Peran
+      <select name="role">
+        {% for role in HELPER_ROLES %}
+          <option value="{{ role }}">{{ role }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="form-grid">
+    <label>
+      Telepon
+      <input name="phone" placeholder="Contoh: 0812-xxxx-xxxx">
+    </label>
+    <label>
+      Wilayah tugas
+      <input name="area" placeholder="Contoh: RW 03 Melati">
+    </label>
+  </div>
+
+  <button type="submit">Simpan pendamping</button>
+</form>
+
+<form class="filter-bar" method="get" action="{{ url_for('helpers') }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Cari nama, wilayah, atau telepon...">
+  <select name="role">
+    <option value="">Semua peran</option>
+    {% for role in HELPER_ROLES %}
+      <option value="{{ role }}" {{ 'selected' if selected_role == role else '' }}>{{ role }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+  {% if q or selected_role %}
+    <a class="btn btn-secondary" href="{{ url_for('helpers') }}">Reset</a>
+  {% endif %}
+</form>
+
+<section class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Peran</th>
+        <th>Telepon</th>
+        <th>Wilayah</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><strong>{{ r.name }}</strong></td>
+          <td><span class="badge badge-neutral">{{ r.role }}</span></td>
+          <td>{{ r.phone or '—' }}</td>
+          <td>{{ r.area or '—' }}</td>
+          <td>
+            <div class="row-actions">
+              <a class="btn btn-secondary btn-sm" href="{{ url_for('helper_edit', helper_id=r.id) }}">Ubah</a>
+              <form method="post" action="{{ url_for('helper_delete', helper_id=r.id) }}" data-name="{{ r.name }}" onsubmit="return confirm('Hapus pendamping ' + this.dataset.name + '?');">
+                <button type="submit" class="btn-danger btn-sm">Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="5">
+            <div class="empty-box">
+              <p>Belum ada pendamping yang sesuai.</p>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

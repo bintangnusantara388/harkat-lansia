@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — HARKAT LANSIA{% endblock %}
+{% block body %}
+<section class="hero">
+  <div>
+    <span class="hero-tag">COMMUNITY CARE ECOSYSTEM</span>
+    <h1>Merawat dengan kepedulian,<br>menguatkan dengan kolaborasi.</h1>
+    <p>Menghubungkan lansia, keluarga, pendamping komunitas, dan layanan dukungan secara terpadu.</p>
+  </div>
+  {% if n == 0 %}
+    <form method="post" action="{{ url_for('seed_demo') }}">
+      <button type="submit" class="btn-secondary">Muat Data Contoh (Demo)</button>
+    </form>
+  {% endif %}
+</section>
+
+<div class="stats">
+  <article>
+    <small>Total lansia terdata</small>
+    <strong>{{ n }}</strong>
+  </article>
+  <article>
+    <small>Permintaan layanan aktif</small>
+    <strong>{{ active }}</strong>
+  </article>
+  <article class="stat-priority">
+    <small>Lansia prioritas</small>
+    <strong>{{ priority }}</strong>
+  </article>
+  <article>
+    <small>Pendamping terdaftar</small>
+    <strong>{{ total_helpers }}</strong>
+  </article>
+</div>
+
+<div class="actions">
+  <a class="btn" href="{{ url_for('elder_add') }}">＋ Daftarkan lansia</a>
+  <a class="btn" href="{{ url_for('services') }}">♡ Catat layanan</a>
+  <a class="btn btn-secondary" href="{{ url_for('helpers') }}">♧ Kelola pendamping</a>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Lansia Prioritas</h2>
+      <a href="{{ url_for('elders', category='Kondisi Krisis') }}">Lihat semua &rarr;</a>
+    </div>
+    {% if priority_elders %}
+      <table>
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Kategori</th>
+            <th>Kebutuhan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in priority_elders %}
+            <tr>
+              <td>
+                <a href="{{ url_for('elder_detail', elder_id=e.id) }}"><strong>{{ e.name }}</strong></a>
+                {% if e.age is not none %}<small>{{ e.age }} tahun</small>{% endif %}
+              </td>
+              <td><span class="badge {{ badge_class(e.category) }}">{{ e.category }}</span></td>
+              <td>{{ e.needs or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-box">
+        <p>Belum ada lansia berkategori Rentan/Dependen atau Kondisi Krisis.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Ringkasan Kategori &amp; Layanan</h2>
+    </div>
+    <div class="breakdown-list">
+      {% for cat in ELDER_CATEGORIES %}
+        <div class="breakdown-item">
+          <span class="badge {{ badge_class(cat) }}">{{ cat }}</span>
+          <strong>{{ cat_counts[cat] }} lansia</strong>
+        </div>
+      {% endfor %}
+      <hr style="border:0;border-top:1px solid #eee5df;width:100%;margin:4px 0">
+      {% for st in SERVICE_STATUSES %}
+        <div class="breakdown-item">
+          <span class="badge {{ badge_class(st) }}">Layanan {{ st }}</span>
+          <strong>{{ status_counts[st] }} permintaan</strong>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Permintaan Layanan Terbaru</h2>
+    <a href="{{ url_for('services') }}">Kelola semua layanan &rarr;</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Lansia</th>
+        <th>Layanan</th>
+        <th>Penanggung Jawab</th>
+        <th>Tanggal</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in recent %}
+        <tr>
+          <td>
+            {% if r.elder_id %}
+              <a href="{{ url_for('elder_detail', elder_id=r.elder_id) }}">{{ r.elder or 'Belum dipilih' }}</a>
+            {% else %}
+              {{ r.elder or 'Belum dipilih' }}
+            {% endif %}
+          </td>
+          <td>
+            <strong>{{ r.kind }}</strong>
+            {% if r.detail %}<small>{{ r.detail }}</small>{% endif %}
+          </td>
+          <td>{{ r.assigned or '—' }}</td>
+          <td>{{ r.date or '—' }}</td>
+          <td><span class="badge {{ badge_class(r.status) }}">{{ r.status }}</span></td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="5">
+            <div class="empty-box">
+              <p>Belum ada permintaan layanan tercatat.</p>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Data Lansia — HARKAT LANSIA{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Data Lansia ({{ rows|length }})</h1>
+  <a class="btn" href="{{ url_for('elder_add') }}">＋ Tambah lansia</a>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('elders') }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Cari nama, alamat, telepon, atau kebutuhan...">
+  <select name="category">
+    <option value="">Semua kategori</option>
+    {% for cat in ELDER_CATEGORIES %}
+      <option value="{{ cat }}" {{ 'selected' if selected_category == cat else '' }}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Cari</button>
+  {% if q or selected_category %}
+    <a class="btn btn-secondary" href="{{ url_for('elders') }}">Reset</a>
+  {% endif %}
+</form>
+
+<section class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Usia</th>
+        <th>Telepon</th>
+        <th>Alamat</th>
+        <th>Kategori</th>
+        <th>Kebutuhan</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in rows %}
+        <tr>
+          <td><a href="{{ url_for('elder_detail', elder_id=e.id) }}"><strong>{{ e.name }}</strong></a></td>
+          <td>{{ e.age if e.age is not none else '—' }}</td>
+          <td>{{ e.phone or '—' }}</td>
+          <td>{{ e.address or '—' }}</td>
+          <td><span class="badge {{ badge_class(e.category) }}">{{ e.category }}</span></td>
+          <td>{{ e.needs or '—' }}</td>
+          <td>
+            <div class="row-actions">
+              <a class="btn btn-secondary btn-sm" href="{{ url_for('elder_detail', elder_id=e.id) }}">Detail</a>
+              <a class="btn btn-secondary btn-sm" href="{{ url_for('elder_edit', elder_id=e.id) }}">Ubah</a>
+              <form method="post" action="{{ url_for('elder_delete', elder_id=e.id) }}" data-name="{{ e.name }}" onsubmit="return confirm('Hapus data ' + this.dataset.name + '? Riwayat layanan tetap tersimpan.');">
+                <button type="submit" class="btn-danger btn-sm">Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="7">
+            <div class="empty-box">
+              <p>Tidak ada data lansia yang sesuai.</p>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

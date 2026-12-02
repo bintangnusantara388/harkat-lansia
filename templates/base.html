@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}HARKAT LANSIA{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <b>HARKAT LANSIA</b>
+      <small>Menjaga Mereka yang Dahulu Menjaga Kita</small>
+    </div>
+    <nav>
+      <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' else '' }}">Dashboard</a>
+      <a href="{{ url_for('elders') }}" class="{{ 'active' if request.endpoint in ('elders', 'elder_add', 'elder_detail', 'elder_edit') else '' }}">Data Lansia</a>
+      <a href="{{ url_for('services') }}" class="{{ 'active' if request.endpoint in ('services', 'service_edit') else '' }}">Layanan</a>
+      <a href="{{ url_for('helpers') }}" class="{{ 'active' if request.endpoint in ('helpers', 'helper_edit') else '' }}">Pendamping</a>
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <p class="flash flash-{{ cat if cat in ('success', 'error', 'info') else 'info' }}">{{ msg }}</p>
+      {% endfor %}
+    {% endwith %}
+
+    {% block body %}{% endblock %}
+  </main>
+
+  <footer>
+    HARKAT LANSIA &middot; Prototipe MVP Ekosistem Perawatan Lansia Berbasis Komunitas (Bukan alat diagnosis medis; gunakan data simulasi saat demo)
+  </footer>
+</body>
+</html>

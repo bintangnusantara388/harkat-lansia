@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Ubah Layanan — HARKAT LANSIA{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Ubah Permintaan Layanan</h1>
+  <a class="btn btn-secondary" href="{{ url_for('services') }}">&larr; Daftar layanan</a>
+</div>
+
+<form class="panel form" method="post">
+  <div class="form-grid">
+    <label>
+      Lansia
+      <select name="elder_id">
+        <option value="">Belum ditentukan</option>
+        {% for p in people %}
+          <option value="{{ p.id }}" {{ 'selected' if service.elder_id == p.id else '' }}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Jenis layanan
+      <select name="kind">
+        {% for k in SERVICE_KINDS %}
+          <option value="{{ k }}" {{ 'selected' if service.kind == k else '' }}>{{ k }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <label>
+    Deskripsi kebutuhan
+    <textarea name="detail">{{ service.detail or '' }}</textarea>
+  </label>
+
+  <div class="form-grid">
+    <label>
+      Penanggung jawab
+      <input name="assigned" list="helper-options" value="{{ service.assigned or '' }}">
+      <datalist id="helper-options">
+        {% for h in helper_names %}
+          <option value="{{ h.name }}">{{ h.name }} ({{ h.role }})</option>
+        {% endfor %}
+      </datalist>
+    </label>
+    <label>
+      Tanggal layanan
+      <input type="date" name="date" value="{{ service.date or today_iso() }}">
+    </label>
+  </div>
+
+  <label>
+    Status
+    <select name="status">
+      {% for st in SERVICE_STATUSES %}
+        <option value="{{ st }}" {{ 'selected' if service.status == st else '' }}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <div class="inline">
+    <button type="submit">Simpan perubahan</button>
+    <a class="btn btn-secondary" href="{{ url_for('services') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

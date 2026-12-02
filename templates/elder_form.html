@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah Data Lansia' if elder else 'Registrasi Lansia' }} — HARKAT LANSIA{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>{{ 'Ubah Data Lansia' if elder else 'Registrasi Lansia' }}</h1>
+  <a class="btn btn-secondary" href="{{ url_for('elder_detail', elder_id=elder.id) if elder else url_for('elders') }}">&larr; Kembali</a>
+</div>
+
+<form class="panel form" method="post">
+  <label>
+    Nama lengkap *
+    <input name="name" value="{{ elder.name if elder else '' }}" required placeholder="Contoh: Ibu Siti Aminah">
+  </label>
+
+  <div class="form-grid">
+    <label>
+      Usia (tahun)
+      <input type="number" name="age" min="0" max="130" value="{{ elder.age if elder and elder.age is not none else '' }}" placeholder="Contoh: 74">
+    </label>
+    <label>
+      Telepon / Kontak keluarga
+      <input name="phone" value="{{ elder.phone if elder else '' }}" placeholder="Contoh: 0812-xxxx-xxxx">
+    </label>
+  </div>
+
+  <label>
+    Alamat
+    <input name="address" value="{{ elder.address if elder else '' }}" placeholder="RT/RW, Kelurahan, Kecamatan">
+  </label>
+
+  <label>
+    Kategori kondisi
+    <select name="category">
+      {% for cat in ELDER_CATEGORIES %}
+        <option value="{{ cat }}" {{ 'selected' if elder and elder.category == cat else '' }}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>
+    Kebutuhan / catatan pendampingan
+    <textarea name="needs" placeholder="Catatan mobilitas, kebutuhan harian, jadwal kontrol, atau kontak darurat">{{ elder.needs if elder else '' }}</textarea>
+  </label>
+
+  <div class="inline">
+    <button type="submit">{{ 'Simpan perubahan' if elder else 'Simpan data lansia' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('elder_detail', elder_id=elder.id) if elder else url_for('elders') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

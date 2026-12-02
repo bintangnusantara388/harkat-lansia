@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Permintaan Layanan — HARKAT LANSIA{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Permintaan Layanan ({{ rows|length }})</h1>
+</div>
+
+<form class="panel form" method="post" action="{{ url_for('services') }}">
+  <h2>Catat Permintaan Layanan Baru</h2>
+  <div class="form-grid">
+    <label>
+      Lansia
+      <select name="elder_id">
+        <option value="">Belum ditentukan</option>
+        {% for p in people %}
+          <option value="{{ p.id }}" {{ 'selected' if preselect_elder == (p.id|string) else '' }}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Jenis layanan
+      <select name="kind">
+        {% for k in SERVICE_KINDS %}
+          <option value="{{ k }}">{{ k }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <label>
+    Deskripsi kebutuhan
+    <textarea name="detail" placeholder="Rincian layanan atau kondisi yang perlu diperhatikan petugas"></textarea>
+  </label>
+
+  <div class="form-grid">
+    <label>
+      Penanggung jawab
+      <input name="assigned" list="helper-options" placeholder="Pilih atau ketik nama petugas">
+      <datalist id="helper-options">
+        {% for h in helper_names %}
+          <option value="{{ h.name }}">{{ h.name }} ({{ h.role }})</option>
+        {% endfor %}
+      </datalist>
+    </label>
+    <label>
+      Tanggal layanan
+      <input type="date" name="date" value="{{ today_iso() }}">
+    </label>
+  </div>
+
+  <button type="submit">Simpan permintaan</button>
+</form>
+
+<form class="filter-bar" method="get" action="{{ url_for('services') }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Cari nama lansia, jenis layanan, deskripsi, atau petugas...">
+  <select name="status">
+    <option value="">Semua status</option>
+    {% for st in SERVICE_STATUSES %}
+      <option value="{{ st }}" {{ 'selected' if selected_status == st else '' }}>{{ st }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+  {% if q or selected_status %}
+    <a class="btn btn-secondary" href="{{ url_for('services') }}">Reset</a>
+  {% endif %}
+</form>
+
+<section class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>Lansia</th>
+        <th>Layanan</th>
+        <th>Petugas</th>
+        <th>Tanggal</th>
+        <th>Status</th>
+        <th>Ubah Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>
+            {% if r.elder_id %}
+              <a href="{{ url_for('elder_detail', elder_id=r.elder_id) }}"><strong>{{ r.elder or '—' }}</strong></a>
+            {% else %}
+              {{ r.elder or 'Belum ditentukan' }}
+            {% endif %}
+          </td>
+          <td>
+            <strong>{{ r.kind }}</strong>
+            {% if r.detail %}<small>{{ r.detail }}</small>{% endif %}
+          </td>
+          <td>{{ r.assigned or '—' }}</td>
+          <td>{{ r.date or '—' }}</td>
+          <td><span class="badge {{ badge_class(r.status) }}">{{ r.status }}</span></td>
+          <td>
+            <form class="inline" method="post" action="{{ url_for('status', i=r.id) }}">
+              <select name="status" aria-label="Status untuk {{ r.kind }}">
+                {% for st in SERVICE_STATUSES %}
+                  <option value="{{ st }}" {{ 'selected' if r.status == st else '' }}>{{ st }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn-sm">Update</button>
+            </form>
+          </td>
+          <td>
+            <div class="row-actions">
+              <a class="btn btn-secondary btn-sm" href="{{ url_for('service_edit', service_id=r.id) }}">Ubah</a>
+              <form method="post" action="{{ url_for('service_delete', service_id=r.id) }}" onsubmit="return confirm('Hapus permintaan layanan ini?');">
+                <button type="submit" class="btn-danger btn-sm">Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="7">
+            <div class="empty-box">
+              <p>Belum ada permintaan layanan yang sesuai.</p>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

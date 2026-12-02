@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ elder.name }} — HARKAT LANSIA{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <h1>{{ elder.name }}</h1>
+    <span class="badge {{ badge_class(elder.category) }}">{{ elder.category }}</span>
+  </div>
+  <div class="row-actions">
+    <a class="btn" href="{{ url_for('services', elder_id=elder.id) }}">＋ Catat layanan</a>
+    <a class="btn btn-secondary" href="{{ url_for('elder_edit', elder_id=elder.id) }}">Ubah data</a>
+    <a class="btn btn-secondary" href="{{ url_for('elders') }}">&larr; Daftar lansia</a>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Profil Lansia</h2>
+  <div class="detail-grid">
+    <div class="detail-item">
+      <strong>Usia</strong>
+      <span>{{ elder.age ~ ' tahun' if elder.age is not none else '—' }}</span>
+    </div>
+    <div class="detail-item">
+      <strong>Telepon / Kontak</strong>
+      <span>{{ elder.phone or '—' }}</span>
+    </div>
+    <div class="detail-item">
+      <strong>Alamat</strong>
+      <span>{{ elder.address or '—' }}</span>
+    </div>
+    <div class="detail-item">
+      <strong>Terdaftar sejak</strong>
+      <span>{{ elder.created_at[:10] if elder.created_at else '—' }}</span>
+    </div>
+  </div>
+  <div class="detail-item" style="margin-top:16px">
+    <strong>Kebutuhan &amp; Catatan Pendampingan</strong>
+    <p style="margin:4px 0 0">{{ elder.needs or 'Belum ada catatan kebutuhan.' }}</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Riwayat Layanan ({{ services|length }})</h2>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('services', elder_id=elder.id) }}">＋ Tambah permintaan</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Jenis Layanan</th>
+        <th>Deskripsi</th>
+        <th>Penanggung Jawab</th>
+        <th>Tanggal</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in services %}
+        <tr>
+          <td><strong>{{ s.kind }}</strong></td>
+          <td>{{ s.detail or '—' }}</td>
+          <td>{{ s.assigned or '—' }}</td>
+          <td>{{ s.date or '—' }}</td>
+          <td><span class="badge {{ badge_class(s.status) }}">{{ s.status }}</span></td>
+          <td>
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('service_edit', service_id=s.id) }}">Ubah</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="6">
+            <div class="empty-box">
+              <p>Belum ada riwayat layanan untuk {{ elder.name }}.</p>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
